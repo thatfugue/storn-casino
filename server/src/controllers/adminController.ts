@@ -485,7 +485,13 @@ export const requestWithdrawal = async (req: Request, res: Response): Promise<vo
     }
 
     await prisma.$transaction(async (tx) => {
-      await tx.user.update({ where: { id: userId }, data: { balance: { decrement: amount } } });
+      const updated = await tx.user.updateMany({
+        where: { id: userId, balance: { gte: amount } },
+        data: { balance: { decrement: amount } }
+      });
+      if (updated.count === 0) {
+        throw new Error('Insufficient balance');
+      }
       await tx.transaction.create({ data: { userId, amount, type: 'WITHDRAWAL', status: 'PENDING' } });
       await tx.notification.create({
         data: { userId, title: 'Withdrawal Requested', message: `Your withdrawal of $${amount.toLocaleString()} has been requested and is pending approval.`, type: 'INFO' }
@@ -494,7 +500,11 @@ export const requestWithdrawal = async (req: Request, res: Response): Promise<vo
 
     const updatedUser = await prisma.user.findUnique({ where: { id: userId } });
     res.json({ success: true, newBalance: updatedUser?.balance });
-  } catch (error) {
+  } catch (error: any) {
+    if (error.message === 'Insufficient balance') {
+      res.status(400).json({ error: 'Insufficient balance' });
+      return;
+    }
     res.status(500).json({ error: 'Internal server error' });
   }
 };
