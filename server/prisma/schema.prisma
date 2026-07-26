@@ -1,0 +1,199 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  MODERATOR
+  ADMIN
+  TESTER
+}
+
+enum UserStatus {
+  ACTIVE
+  RESTRICTED
+  BANNED
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+}
+
+enum TransactionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+model User {
+  id            String         @id @default(uuid())
+  tornId        String         @unique
+  username      String
+  apiKey        String?        @unique
+  avatarUrl     String?
+  balance       Float          @default(0)
+  role          Role           @default(USER)
+  status        UserStatus     @default(ACTIVE)
+  memoCode      String         @unique
+  totalWagered  Float          @default(0)
+  
+  penaltyReason String?
+  penaltyExpiresAt DateTime?
+
+  muteExpiresAt DateTime?
+  chatBanned    Boolean        @default(false)
+  chatPenaltyReason String?
+
+  isAnonymous       Boolean    @default(false)
+  hideProfileStats  Boolean    @default(false)
+  medals            String[]   @default([])
+  vipLevelOverride  String?
+  
+  dailyWagered      Float      @default(0)
+  weeklyWagered     Float      @default(0)
+  monthlyWagered    Float      @default(0)
+  lastDailyClaim    DateTime?
+  lastWeeklyClaim   DateTime?
+  lastMonthlyClaim  DateTime?
+
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  transactions  Transaction[]  @relation("UserTransactions")
+  gameHistories GameHistory[]
+  actionLogs    ActionLog[]    @relation("ActionTarget")
+  actionsTaken  ActionLog[]    @relation("ActionActor")
+  notifications Notification[]
+  minesSession  MinesSession?
+  chatMessages  ChatMessage[]
+  
+  penaltiesReceived ChatPenalty[] @relation("UserPenalties")
+  penaltiesIssued   ChatPenalty[] @relation("IssuedPenalties")
+  penaltiesRemoved  ChatPenalty[] @relation("RemovedPenalties")
+  
+  processedTransactions Transaction[] @relation("ProcessedTransactions")
+}
+
+model Transaction {
+  id          String            @id @default(uuid())
+  userId      String
+  user        User              @relation(fields: [userId], references: [id], name: "UserTransactions")
+  amount      Float
+  xanaxCount  Int?
+  type        TransactionType
+  status      TransactionStatus @default(PENDING)
+  txId        String?           @unique
+  
+  processedById String?
+  processedBy   User?           @relation("ProcessedTransactions", fields: [processedById], references: [id])
+  rejectReason  String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+model GameHistory {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  game        String   @default("Mines")
+  betAmount   Float
+  payout      Float
+  multiplier  Float
+  isWin       Boolean
+  serverSeed  String
+  clientSeed  String
+  nonce       Int
+  createdAt   DateTime @default(now())
+}
+
+model SystemSettings {
+  id                 String   @id @default("default")
+  maintenanceMode    Boolean  @default(false)
+  depositsPaused     Boolean  @default(false)
+  withdrawalsPaused  Boolean  @default(false)
+  minWithdrawal      Float    @default(1000000)
+  maxWithdrawal      Float    @default(500000000)
+  minDeposit         Float    @default(100000)
+  updatedAt          DateTime @updatedAt
+}
+
+model ActionLog {
+  id          String   @id @default(uuid())
+  actorId     String
+  actor       User     @relation("ActionActor", fields: [actorId], references: [id])
+  targetId    String?
+  target      User?    @relation("ActionTarget", fields: [targetId], references: [id])
+  actionType  String   // e.g., "ROLE_CHANGE", "BALANCE_EDIT", "WITHDRAWAL_APPROVE"
+  details     String
+  createdAt   DateTime @default(now())
+}
+
+enum NotificationType {
+  INFO
+  SUCCESS
+  WARNING
+  ERROR
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id])
+  title     String
+  message   String
+  type      NotificationType @default(INFO)
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+}
+
+model MinesSession {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id])
+  betAmount   Float
+  minesCount  Int
+  status      String   @default("active")
+  grid        String[]
+  revealed    Int[]
+  multiplier  Float    @default(1.0)
+  serverSeed  String
+  clientSeed  String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  content   String
+  room      String   @default("general") // "general" or "staff"
+  isDeleted Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model ChatPenalty {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation("UserPenalties", fields: [userId], references: [id])
+  type        String    // "MUTE" or "BAN"
+  reason      String
+  status      String    @default("ACTIVE") // "ACTIVE", "REMOVED"
+  
+  issuedAt    DateTime  @default(now())
+  expiresAt   DateTime? // null if permanent ban
+  
+  issuerId    String
+  issuer      User      @relation("IssuedPenalties", fields: [issuerId], references: [id])
+  
+  removedAt   DateTime?
+  removerId   String?
+  remover     User?     @relation("RemovedPenalties", fields: [removerId], references: [id])
+}
