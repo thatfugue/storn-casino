@@ -44,6 +44,11 @@ const checkDeposits = async () => {
       const itemPart = parts[0];
       const messagePart = parts.slice(1).join('with the message:');
 
+      const itemMatch = itemPart.match(/^You were sent\s+(.*?)\s+from\s+/i);
+      if (!itemMatch) continue;
+
+      const sentItem = itemMatch[1].trim();
+
       const memoMatch = messagePart.match(/\b([A-Z0-9]{8})\b/i);
       
       if (memoMatch) {
@@ -58,10 +63,10 @@ const checkDeposits = async () => {
         let depositAmount = 0;
         let xanaxCount = 0;
 
-        const multiXanaxMatch = itemPart.match(/(\d+)x\s+Xanax/i);
+        const multiXanaxMatch = sentItem.match(/^(\d+)x\s+Xanax$/i);
         if (multiXanaxMatch) {
           xanaxCount = parseInt(multiXanaxMatch[1], 10);
-        } else if (itemPart.match(/\bXanax\b/i)) {
+        } else if (/^(?:1x|a)?\s*Xanax$/i.test(sentItem)) {
           xanaxCount = 1;
         }
         
