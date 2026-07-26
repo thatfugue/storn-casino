@@ -63,9 +63,9 @@ const checkDeposits = async () => {
         let depositAmount = 0;
         let xanaxCount = 0;
 
-        const multiXanaxMatch = sentItem.match(/^(\d+)x\s+Xanax$/i);
+        const multiXanaxMatch = sentItem.match(/^([\d,]+)x\s+Xanax$/i);
         if (multiXanaxMatch) {
-          xanaxCount = parseInt(multiXanaxMatch[1], 10);
+          xanaxCount = parseInt(multiXanaxMatch[1].replace(/,/g, ''), 10);
         } else if (/^(?:1x|a)?\s*Xanax$/i.test(sentItem)) {
           xanaxCount = 1;
         }
