@@ -1,4 +1,4 @@
-# Storn Casino — Open Source Torn Gaming & Community Platform
+# Storn Casino — Best Casino Experience for Torn.com
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-storn.tech-1475E1?style=for-the-badge&logo=vercel&logoColor=white)](https://storn.tech)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
@@ -18,22 +18,15 @@ You can try out a live deployment here: **[https://storn.tech](https://storn.tec
 
 ## 📸 Screenshots
 
-| **Casino Lobby & Live Feed** | **Provably Fair Mines Game** |
+| **Landing Page** | **Login System** |
 | :---: | :---: |
 | [![Casino Lobby](https://i.imgur.com/M1TWZID.png)](https://storn.tech) | [![Mines Game](https://i.imgur.com/0haBHtK.png)](https://storn.tech) |
-| **VIP Loyalty Club** | **User Profile & Transaction History** |
-| [![VIP Loyalty Club](https://i.imgur.com/Hk2JgLz.png)](https://storn.tech) | [![User Profile](https://i.imgur.com/bfdjOke.png)](https://storn.tech) |
-| **Live Chat & Badges** | **Torn API Economy & Wallet** |
+| **Live Chat** | **VIP Loyalty Club** |
+| [![VIP Loyalty Club](https://i.imgur.com/GQlThQn.png)](https://storn.tech) | [![User Profile](https://i.imgur.com/bfdjOke.png)](https://storn.tech) |
+| **Admin Panel** | **Mines Game** |
 | [![Live Chat](https://i.imgur.com/hYTEpsm.png)](https://storn.tech) | [![Wallet & Torn API](https://i.imgur.com/oDtnjGU.png)](https://storn.tech) |
-
-<br>
-
-<div align="center">
-  <h3><b>Admin & Moderation Dashboard</b></h3>
-  <a href="https://storn.tech" target="_blank">
-    <img src="https://i.imgur.com/WE8Q4C5.png" alt="Admin Dashboard" width="760" />
-  </a>
-</div>
+| **Public Profiles** | **Withdraw System** |
+| [![Live Chat](https://i.imgur.com/WE8Q4C5.png)](https://storn.tech) | [![Wallet & Torn API](https://i.imgur.com/aaqqepr.png)](https://storn.tech) |
 
 ---
 
