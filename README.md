@@ -27,7 +27,8 @@ You can try out a live deployment here: **[https://storn.tech](https://storn.tec
 | [![Live Chat](https://i.imgur.com/hYTEpsm.png)](https://storn.tech) | [![Wallet & Torn API](https://i.imgur.com/oDtnjGU.png)](https://storn.tech) |
 | **Public Profiles** | **Withdraw System** |
 | [![Live Chat](https://i.imgur.com/WE8Q4C5.png)](https://storn.tech) | [![Wallet & Torn API](https://i.imgur.com/aaqqepr.png)](https://storn.tech) |
-
+| **IRL Bets**
+| [![Live Chat](https://i.imgur.com/A4v6QBX.png)](https://storn.tech) |
 ---
 
 ## What's Included
